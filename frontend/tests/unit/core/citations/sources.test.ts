@@ -100,6 +100,27 @@ describe("extractCitationSources", () => {
     });
   });
 
+  it("keeps citations whose page title contains brackets", () => {
+    const markdown = [
+      "[citation:[1706.03762] Attention Is All You Need](https://arxiv.org/abs/1706.03762)",
+      "[citation:Crash on start [Bug] #12](https://example.com/issues/12)",
+      "[citation:\\[PDF\\] Annual report](https://example.com/report.pdf)",
+      "[citation:Plain](https://example.com/plain)",
+    ].join(" ");
+
+    expect(
+      extractCitationSources(markdown).map(({ title, url }) => [title, url]),
+    ).toEqual([
+      [
+        "[1706.03762] Attention Is All You Need",
+        "https://arxiv.org/abs/1706.03762",
+      ],
+      ["Crash on start [Bug] #12", "https://example.com/issues/12"],
+      ["[PDF] Annual report", "https://example.com/report.pdf"],
+      ["Plain", "https://example.com/plain"],
+    ]);
+  });
+
   it("ignores citations inside inline code spans", () => {
     const markdown =
       "Example: `[citation:X](https://x.com/inline)` then real [citation:Real](https://example.com/real).";

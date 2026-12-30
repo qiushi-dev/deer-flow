@@ -126,9 +126,11 @@ export function readKnowledgeSources(
 // without eating the boundary char, so back-to-back citations both match. The
 // URL sub-pattern consumes either non-paren chars or a balanced (…) group, so
 // disambiguation URLs like .../Foo_(a)_(b) survive rather than truncating at
-// the first inner paren.
+// the first inner paren. The title does the same for a bracket pair, which
+// Markdown keeps in the link text: page titles such as "[1706.03762] Attention
+// Is All You Need" and "[PDF] Annual report" carry one.
 const CITATION_LINK_RE =
-  /(?<!!)\[citation:\s*([^\]]+?)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)\)/gi;
+  /(?<!!)\[citation:((?:\\.|\[(?:\\.|[^[\]\\])*\]|[^[\]\\])+)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)\)/gi;
 
 const GENERIC_CITATION_TITLES = new Set(["source", "来源"]);
 
@@ -216,7 +218,11 @@ export function formatCitationMarkdownReference(
 }
 
 function normalizeTitle(title: string, domain: string): string {
-  const compact = title.replace(/\s+/g, " ").trim();
+  // Show an escaped bracket as the reader sees it, without its backslash.
+  const compact = title
+    .replace(/\\([\\[\]])/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
   if (!compact || GENERIC_CITATION_TITLES.has(compact.toLowerCase())) {
     return domain;
   }
